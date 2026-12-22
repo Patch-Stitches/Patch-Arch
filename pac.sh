@@ -226,36 +226,39 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
       fi
 
     elif [ -f "Makefile" ] || [ -f "makefile" ]; then
-      # Record existing executables before building so we can isolate new build outputs
-      BEFORE_EXECS=$(find . -type f -executable ! -path "./.git/*" | sort)
+      # Record all files before building so we can isolate new build outputs
+      BEFORE_FILES=$(find . -type f ! -path "./.git/*" | sort)
 
-      # Run 'make' (or 'make build' if default make fails)
-      if ! make >> "$BUILD_LOG" 2>&1; then
-        if ! make build >> "$BUILD_LOG" 2>&1; then
+      # Run 'make build' first, falling back to 'make'
+      if ! make build >> "$BUILD_LOG" 2>&1; then
+        if ! make >> "$BUILD_LOG" 2>&1; then
           cd - > /dev/null
           rm -rf "$TEMP_DIR"
-          echo -e "\nError: make failed for $repo (check $BUILD_LOG)"
+          echo -e "\nError: make build failed for $repo (check $BUILD_LOG)"
           exit 1
         fi
       fi
 
       # 1. Try standard 'make install' first
-      if sudo make install >> "$BUILD_LOG" 2>&1; then
-        true
-      # 2. Check if a binary matching the repo name exists anywhere in the repo
-      elif BIN_MATCH=$(find . -type f -executable -name "$repo_name" ! -path "./.git/*" | head -n 1) && [ -n "$BIN_MATCH" ]; then
-        sudo install -Dm755 "$BIN_MATCH" "/usr/local/bin/$repo_name"
-      # 3. Compare before/after executables to find any newly compiled binary in any subfolder
-      else
-        AFTER_EXECS=$(find . -type f -executable ! -path "./.git/*" | sort)
-        NEW_BIN=$(comm -13 <(echo "$BEFORE_EXECS") <(echo "$AFTER_EXECS") | grep -vE '\.(sh|py|pl|rb)$' | head -n 1)
+      sudo make install >> "$BUILD_LOG" 2>&1 || true
 
-        if [ -n "$NEW_BIN" ]; then
-          sudo install -Dm755 "$NEW_BIN" "/usr/local/bin/$(basename "$NEW_BIN")"
+      # 2. Verify it actually landed in /usr/local/bin; if not, find and install it manually
+      if [ ! -f "/usr/local/bin/$repo_name" ]; then
+        # Look for any file named after the repo (with or without +x permission)
+        BIN_MATCH=$(find . -type f -name "$repo_name" ! -path "./.git/*" | head -n 1)
+
+        # Fallback: find any newly created file from 'make build'
+        if [ -z "$BIN_MATCH" ]; then
+          AFTER_FILES=$(find . -type f ! -path "./.git/*" | sort)
+          BIN_MATCH=$(comm -13 <(echo "$BEFORE_FILES") <(echo "$AFTER_FILES") | grep -vE '\.(o|a|so|d|sh|py|md|txt)$' | head -n 1)
+        fi
+
+        if [ -n "$BIN_MATCH" ]; then
+          sudo install -Dm755 "$BIN_MATCH" "/usr/local/bin/$repo_name"
         else
           cd - > /dev/null
           rm -rf "$TEMP_DIR"
-          echo -e "\nError: Build succeeded, but no compiled binary was found to move to /usr/local/bin/ (check $BUILD_LOG)"
+          echo -e "\nError: make build succeeded, but no binary was found to move to /usr/local/bin/ (check $BUILD_LOG)"
           exit 1
         fi
       fi
