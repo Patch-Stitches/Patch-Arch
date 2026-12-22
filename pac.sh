@@ -14,21 +14,16 @@ PACMAN_PACKAGES=(
   "base-devel"
   "git"
   "curl"
-  "vim"
-  "htop"
+  "neovim"
   "fish"
   "kitty"
 )
 
 AUR_PACKAGES=(
-  "visual-studio-code-bin"
-  "google-chrome"
-  "spotify"
   "zen-browser"
   "linecast"
   "calinator-bin"
   "gophertube"
-  ""
 )
 
 #==================================================================
