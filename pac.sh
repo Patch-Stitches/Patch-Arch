@@ -119,6 +119,8 @@ draw_progress_bar "$TOTAL_PACMAN" "$TOTAL_PACMAN" "All pacman packages installed
 # =============================
 # [ 2.1 Install yay]
 # =============================
+show_ascii "yay.txt"
+
 if ! command -v yay &> /dev/null; then
   draw_progress_bar 0 3 "Preparing to install yay..." 0
   
@@ -141,6 +143,8 @@ fi
 # =============================
 # [ 2.2 Install yay packages]
 # =============================
+show_ascii "box.txt"
+
 TOTAL_AUR=${#AUR_PACKAGES[@]}
 CURRENT=0
 
@@ -161,6 +165,8 @@ draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 # [ 3. Build & Install GitHub Repos]
 # ===================================
 TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
+
+show_ascii "git.txt"
 
   for repo in "${GITHUB_PACKAGES[@]}"; do
     CURRENT=$((CURRENT + 1))
