@@ -217,8 +217,6 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
 
     cd "$TEMP_DIR/$repo_name"
 
-    # Auto-detect build system
-    # Auto-detect build system and install binary
     if [ -f "PKGBUILD" ]; then
       if ! makepkg -si --needed --noconfirm >> "$BUILD_LOG" 2>&1; then
         cd - > /dev/null
@@ -226,38 +224,51 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
         echo -e "\nError: makepkg failed for $repo (check $BUILD_LOG)"
         exit 1
       fi
-    elif [ -f "Makefile" ] || [ -f "makefile" ]; then
-      if ! make >> "$BUILD_LOG" 2>&1; then
-        cd - > /dev/null
-        rm -rf "$TEMP_DIR"
-        echo -e "\nError: make failed for $repo (check $BUILD_LOG)"
-        exit 1
-      fi
 
-      # Try 'make install' first; if no install target exists, copy the compiled binary to /usr/local/bin/
-      if ! sudo make install >> "$BUILD_LOG" 2>&1; then
-        if [ -f "$repo_name" ] && [ -x "$repo_name" ]; then
-          sudo install -Dm755 "$repo_name" "/usr/local/bin/$repo_name"
-        else
-          # Fallback: find any newly built executable in the repo root (excluding scripts if a compiled binary exists)
-          BIN_FILE=$(find . -maxdepth 2 -type f -executable ! -path "./.git/*" ! -name "*.sh" | head -n 1)
-          if [ -n "$BIN_FILE" ]; then
-            sudo install -Dm755 "$BIN_FILE" "/usr/local/bin/$(basename "$BIN_FILE")"
-          else
-            cd - > /dev/null
-            rm -rf "$TEMP_DIR"
-            echo -e "\nError: Could not find compiled binary for $repo to move to /usr/local/bin/"
-            exit 1
-          fi
+    elif [ -f "Makefile" ] || [ -f "makefile" ]; then
+      # Record existing executables before building so we can isolate new build outputs
+      BEFORE_EXECS=$(find . -type f -executable ! -path "./.git/*" | sort)
+
+      # Run 'make' (or 'make build' if default make fails)
+      if ! make >> "$BUILD_LOG" 2>&1; then
+        if ! make build >> "$BUILD_LOG" 2>&1; then
+          cd - > /dev/null
+          rm -rf "$TEMP_DIR"
+          echo -e "\nError: make failed for $repo (check $BUILD_LOG)"
+          exit 1
         fi
       fi
+
+      # 1. Try standard 'make install' first
+      if sudo make install >> "$BUILD_LOG" 2>&1; then
+        true
+      # 2. Check if a binary matching the repo name exists anywhere in the repo
+      elif BIN_MATCH=$(find . -type f -executable -name "$repo_name" ! -path "./.git/*" | head -n 1) && [ -n "$BIN_MATCH" ]; then
+        sudo install -Dm755 "$BIN_MATCH" "/usr/local/bin/$repo_name"
+      # 3. Compare before/after executables to find any newly compiled binary in any subfolder
+      else
+        AFTER_EXECS=$(find . -type f -executable ! -path "./.git/*" | sort)
+        NEW_BIN=$(comm -13 <(echo "$BEFORE_EXECS") <(echo "$AFTER_EXECS") | grep -vE '\.(sh|py|pl|rb)$' | head -n 1)
+
+        if [ -n "$NEW_BIN" ]; then
+          sudo install -Dm755 "$NEW_BIN" "/usr/local/bin/$(basename "$NEW_BIN")"
+        else
+          cd - > /dev/null
+          rm -rf "$TEMP_DIR"
+          echo -e "\nError: Build succeeded, but no compiled binary was found to move to /usr/local/bin/ (check $BUILD_LOG)"
+          exit 1
+        fi
+      fi
+
     elif [ -f "Cargo.toml" ]; then
-      if ! cargo install --path . >> "$BUILD_LOG" 2>&1; then
+      # Installs to ~/.cargo/bin; symlink or copy to /usr/local/bin so it is always on PATH
+      if ! cargo install --path . --root /usr/local >> "$BUILD_LOG" 2>&1; then
         cd - > /dev/null
         rm -rf "$TEMP_DIR"
         echo -e "\nError: cargo install failed for $repo (check $BUILD_LOG)"
         exit 1
       fi
+
     elif [ -f "install.sh" ]; then
       chmod +x install.sh
       if ! ./install.sh >> "$BUILD_LOG" 2>&1; then
@@ -266,6 +277,7 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
         echo -e "\nError: install.sh failed for $repo (check $BUILD_LOG)"
         exit 1
       fi
+
     else
       cd - > /dev/null
       rm -rf "$TEMP_DIR"
