@@ -77,6 +77,18 @@ rm -rf "$ASCII_DIR"
 mkdir -p "$HOME/Downloads"
 git clone --quiet --depth 1 "$ASCII_REPO" "$ASCII_DIR" > /dev/null 2>&1
 
+# Helper function to safely display ascii art files from $ASCII_DIR/ascii/
+show_ascii() {
+  local file_path="$ASCII_DIR/ascii/$1"
+  if [ -f "$file_path" ]; then
+    echo ""
+    cat "$file_path"
+    echo ""
+  fi
+}
+
+# Example usage: displays $ASCII_DIR/ascii/pacman.txt if present
+
 
 # Ask for sudo upfront and keep it alive in the background
 sudo -v
@@ -85,8 +97,8 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 # =============================
 # [ 1. Install Pacman Packages]
 # =============================
+show_ascii "pacman.txt"
 
-cat "$HOME/Downloads/Patch-Arch/ascii/pacman.txt
 draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "Updating system repositories..." 0
 sudo pacman -Syu --noconfirm > /dev/null 2>&1
 
@@ -113,7 +125,7 @@ if ! command -v yay &> /dev/null; then
   TEMP_DIR=$(mktemp -d)
   
   draw_progress_bar 1 3 "Cloning yay repository..." 1
-  git clone --quiet https://archlinux.org "$TEMP_DIR/yay"
+  git clone --quiet https://aur.archlinux.org/yay.git "$TEMP_DIR/yay"
   
   draw_progress_bar 2 3 "Building and installing yay..." 1
   cd "$TEMP_DIR/yay"
@@ -125,7 +137,6 @@ if ! command -v yay &> /dev/null; then
 else
   draw_progress_bar 1 1 "yay is already installed - skipped" 0
 fi
-
 
 # =============================
 # [ 2.2 Install yay packages]
@@ -178,7 +189,6 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
     cd - > /dev/null
 
     rm -rf "$TEMP_DIR"
-
   done
 
   draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" "All GitHub packages built and installed!" 1
