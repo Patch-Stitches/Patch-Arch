@@ -197,7 +197,7 @@ draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 # ============================
 # [ 3. Install Pip Packages]
 # ============================
-set_hex "#c94a6a"
+set_hex "#cf664e"
 show_ascii "pip.txt"
 
 TOTAL_PIP=${#PIP_PACKAGES[@]}
@@ -222,7 +222,7 @@ fi
 # ==================================
 # [ 4. Build & Install GitHub Repos]
 # ==================================
-set_hex "#cf664e"
+set_hex "#cf5b4e"
 show_ascii "git.txt"
 
 TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
@@ -343,7 +343,7 @@ fi
 # [Setup Fish]
 # ============
 
-set_hex "#4ea8cf"
+set_hex "#cf4e4e"
 show_ascii "fish.txt" # Uncomment if you add a fish.txt file to your repo
 
 FISH_REPO="https://github.com/Patch-Stitches/deadfish"
