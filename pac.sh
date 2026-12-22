@@ -269,13 +269,26 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
         exit 1
       fi
 
-    elif [ -f "install.sh" ]; then
+        elif [ -f "install.sh" ]; then
       chmod +x install.sh
       if ! ./install.sh >> "$BUILD_LOG" 2>&1; then
         cd - > /dev/null
         rm -rf "$TEMP_DIR"
         echo -e "\nError: install.sh failed for $repo (check $BUILD_LOG)"
         exit 1
+      fi
+
+      # Verify the command is now available; if not, locate the binary and move it to /usr/local/bin
+      if ! command -v "$repo_name" &> /dev/null; then
+        BIN_MATCH=$(find . -type f -name "$repo_name" ! -path "./.git/*" | head -n 1)
+        if [ -n "$BIN_MATCH" ]; then
+          sudo install -Dm755 "$BIN_MATCH" "/usr/local/bin/$repo_name"
+        else
+          cd - > /dev/null
+          rm -rf "$TEMP_DIR"
+          echo -e "\nError: install.sh finished, but '$repo_name' was not found in PATH or repo (check $BUILD_LOG)"
+          exit 1
+        fi
       fi
 
     else
