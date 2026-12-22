@@ -32,6 +32,9 @@ PACMAN_PACKAGES=(
   "neovim"
   "systemctl-tui"
   "fluidsynth"
+  "yazi"
+  "7zip"
+  "treemd"
 )
 
 AUR_PACKAGES=(
