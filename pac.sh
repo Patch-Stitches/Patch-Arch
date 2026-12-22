@@ -38,7 +38,7 @@ sudo pacman -Syu --needed --noconfirm "${PACMAN_PACKAGES[@]}"
 if ! command -v yay &> /dev/null; then
   echo ">>> Installing yay..."
   TEMP_DIR=$(mktemp -d)
-  git clone https://archlinux.org "$TEMP_DIR/yay"
+  git clone https://archlinux.org/yay.git "$TEMP_DIR/yay"
   cd "$TEMP_DIR/yay"
   makepkg -si --noconfirm
   cd - > /dev/null
