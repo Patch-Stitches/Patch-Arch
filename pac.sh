@@ -18,9 +18,13 @@ PACMAN_PACKAGES=(
   "base-devel"
   "git"
   "curl"
-  "neovim"
   "fish"
+  "python-pip"
+# [Utilities]
   "kitty"
+  "neovim"
+  "systemctl-tui"
+  "fluidsynth"
 )
 
 AUR_PACKAGES=(
@@ -31,6 +35,12 @@ AUR_PACKAGES=(
   "durdraw"
 )
 
+PIP_PACKAGES=(
+   "asciimol"
+   "upiano"
+   
+)
+
 # Format: "owner/repo" (Repositories must contain a PKGBUILD in their root)
 GITHUB_PACKAGES=(
   "Patch-Stitches/ash"
@@ -39,7 +49,6 @@ GITHUB_PACKAGES=(
 # ==============================================
 # [Formula to set hex values as the print color]
 # ==============================================
-
 set_hex() {
     local hex="${1#\#}"
     
@@ -49,7 +58,6 @@ set_hex() {
     
     printf "\033[38;2;%d;%d;%dm" "$r" "$g" "$b"
 }
-
 
 # ========================================================================
 # Reusable Box-Drawing Progress Bar Function
@@ -72,7 +80,7 @@ draw_progress_bar() {
   for ((i = 0; i < empty; i++)); do bar_empty+="░"; done
 
   local border=""
-  for ((i = 0; i < width + 2; i++)); do border+="═"; done
+  for ((i = 0; i < width + 2; i++)); do border+="━"; done
 
   # Prevent line wrapping on the bottom line (box width is 44 chars + 1 space = 45)
   local cols=$(tput cols 2>/dev/null || echo 80)
@@ -85,9 +93,9 @@ draw_progress_bar() {
     tput cuu 3
   fi
 
-  printf "╔%s╗\033[K\n" "$border"
-  printf "║ %s%s ║ %3d%% (%d/%d)\033[K\n" "$bar_filled" "$bar_empty" "$percent" "$current" "$total"
-  printf "╚%s╝ %s\033[K\n" "$border" "$label"
+  printf "  ┏%s┓\033[K\n" "$border"
+  printf "  ┃ %s%s ┃ %3d%% (%d/%d)\033[K\n" "$bar_filled" "$bar_empty" "$percent" "$current" "$total"
+  printf "  ┗%s┛ %s\033[K\n" "$border" "$label"
 }
 
 # =============================
@@ -114,12 +122,6 @@ show_ascii() {
   fi
 }
 
-# Example usage: displays $ASCII_DIR/ascii/pacman.txt if present
-
-
-# Ask for sudo upfront and keep it alive in the background
-sudo -v
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
 # =============================
 # [ 1. Install Pacman Packages]
@@ -192,10 +194,35 @@ for pkg in "${AUR_PACKAGES[@]}"; do
 done
 draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 
-# ==================================
-# [ 3. Build & Install GitHub Repos]
-# ==================================
+# ============================
+# [ 3. Install Pip Packages]
+# ============================
 set_hex "#cf664e"
+show_ascii "pip.txt"
+
+TOTAL_PIP=${#PIP_PACKAGES[@]}
+
+if [ "$TOTAL_PIP" -gt 0 ]; then
+  CURRENT=0
+  draw_progress_bar 0 "$TOTAL_PIP" "Starting pip package installation..." 0
+
+  for pkg in "${PIP_PACKAGES[@]}"; do
+    CURRENT=$((CURRENT + 1))
+    draw_progress_bar "$CURRENT" "$TOTAL_PIP" "Pip: Installing $pkg..." 1
+
+    if ! pip install --user --break-system-packages "$pkg" > /dev/null 2>&1; then
+      echo -e "\nError: Failed to install pip package: $pkg"
+      exit 1
+    fi
+  done
+
+  draw_progress_bar "$TOTAL_PIP" "$TOTAL_PIP" "All pip packages installed!" 1
+fi
+
+# ==================================
+# [ 4. Build & Install GitHub Repos]
+# ==================================
+set_hex "#cf5b4e"
 show_ascii "git.txt"
 
 TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
@@ -311,6 +338,61 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
 
   draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" "All GitHub packages built and installed!" 1
 fi
+
+# ============
+# [Setup Fish]
+# ============
+
+set_hex "#cf4e4e"
+show_ascii "fish.txt" # Uncomment if you add a fish.txt file to your repo
+
+FISH_REPO="https://github.com/Patch-Stitches/deadfish"
+FISH_CLONE_DIR=$(mktemp -d)
+FISH_SETUP_LOG="/tmp/fish_setup.log"
+
+draw_progress_bar 0 3 "Starting fish shell configuration..." 0
+
+# Step 1: Clone deadfish repository
+draw_progress_bar 1 3 "Fish: Cloning deadfish repository..." 1
+if ! git clone --quiet --depth=1 "$FISH_REPO" "$FISH_CLONE_DIR" > "$FISH_SETUP_LOG" 2>&1; then
+  rm -rf "$FISH_CLONE_DIR"
+  echo -e "\nError: Failed to clone $FISH_REPO (see $FISH_SETUP_LOG)"
+  exit 1
+fi
+
+# Step 2: Copy .config files
+draw_progress_bar 2 3 "Fish: Copying .config files..." 1
+mkdir -p "$HOME/.config"
+if ! cp -rf "$FISH_CLONE_DIR/.config/." "$HOME/.config/" >> "$FISH_SETUP_LOG" 2>&1; then
+  rm -rf "$FISH_CLONE_DIR"
+  echo -e "\nError: Failed to copy fish config files (see $FISH_SETUP_LOG)"
+  exit 1
+fi
+rm -rf "$FISH_CLONE_DIR"
+
+# Step 3: Set fish as default shell and ensure ~/.local/bin is in PATH
+draw_progress_bar 3 3 "Fish: Setting default shell and PATH..." 1
+FISH_PATH=$(command -v fish || true)
+if [ -n "$FISH_PATH" ]; then
+  fish -c 'fish_add_path ~/.local/bin' >> "$FISH_SETUP_LOG" 2>&1 || true
+  if [ "$SHELL" != "$FISH_PATH" ]; then
+    if ! sudo chsh -s "$FISH_PATH" "$USER" >> "$FISH_SETUP_LOG" 2>&1; then
+      echo -e "\nError: Failed to change default shell to fish (see $FISH_SETUP_LOG)"
+      exit 1
+    fi
+  fi
+fi
+
+draw_progress_bar 3 3 "Fish shell configured!" 1
+
+# Ensure ~/.local/bin is in PATH for bash
+if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+fi
+
+# Ask for sudo upfront and keep it alive in the background
+sudo -v
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
 # ===============
 # [End of script]
