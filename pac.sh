@@ -2,18 +2,6 @@
 
 trap 'printf "\033[0m"' EXIT
 
-set_hex() {
-    # Strip leading '#' if present
-    local hex="${1#\#}"
-    
-    # Convert 2-character hex pairs to decimal RGB
-    local r=$((16#${hex:0:2}))
-    local g=$((16#${hex:2:2}))
-    local b=$((16#${hex:4:2}))
-    
-    printf "\033[38;2;%d;%d;%dm" "$r" "$g" "$b"
-}
-
 # Exit immediately if a command exits with a non-zero status
 set -e
 
@@ -23,7 +11,9 @@ if [ "$EUID" -eq 0 ]; then
   exit 1
 fi
 
-#==[Define your package lists]
+# ===================================================
+# [Define your package lists] [Pacman] [Yay] [Source]
+# ===================================================
 PACMAN_PACKAGES=(
   "base-devel"
   "git"
@@ -38,6 +28,7 @@ AUR_PACKAGES=(
   "linecast"
   "calinator-bin"
   "gophertube"
+  "durdraw"
 )
 
 # Format: "owner/repo" (Repositories must contain a PKGBUILD in their root)
@@ -45,10 +36,25 @@ GITHUB_PACKAGES=(
   "Patch-Stitches/ash"
 )
 
-# ==========================================
+# ==============================================
+# [Formula to set hex values as the print color]
+# ==============================================
+
+set_hex() {
+    local hex="${1#\#}"
+    
+    local r=$((16#${hex:0:2}))
+    local g=$((16#${hex:2:2}))
+    local b=$((16#${hex:4:2}))
+    
+    printf "\033[38;2;%d;%d;%dm" "$r" "$g" "$b"
+}
+
+
+# ========================================================================
 # Reusable Box-Drawing Progress Bar Function
 # Usage: draw_progress_bar <current> <total> <label> [redraw: 1=yes, 0=no]
-# ==========================================
+# ========================================================================
 draw_progress_bar() {
   local current=$1
   local total=$2
@@ -139,11 +145,10 @@ for pkg in "${PACMAN_PACKAGES[@]}"; do
 done
 draw_progress_bar "$TOTAL_PACMAN" "$TOTAL_PACMAN" "All pacman packages installed!" 1
 
-# =============================
+# ==================
 # [ 2.1 Install yay]
-# =============================
+# ==================
 set_hex "#e0994c"
-
 show_ascii "yay.txt"
 
 if ! command -v yay &> /dev/null; then
@@ -169,7 +174,6 @@ fi
 # [ 2.2 Install yay packages]
 # =============================
 set_hex "#cf824e"
-
 show_ascii "box.txt"
 
 TOTAL_AUR=${#AUR_PACKAGES[@]}
@@ -188,9 +192,9 @@ for pkg in "${AUR_PACKAGES[@]}"; do
 done
 draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 
-# ===================================
+# ==================================
 # [ 3. Build & Install GitHub Repos]
-# ===================================
+# ==================================
 set_hex "#cf664e"
 show_ascii "git.txt"
 
@@ -307,6 +311,10 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
 
   draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" "All GitHub packages built and installed!" 1
 fi
+
+# ===============
+# [End of script]
+# ===============
 
 set_hex "#cf4e4e"
 printf "\n"
