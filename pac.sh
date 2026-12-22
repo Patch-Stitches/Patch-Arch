@@ -68,6 +68,13 @@ draw_progress_bar() {
   local border=""
   for ((i = 0; i < width + 2; i++)); do border+="═"; done
 
+  # Prevent line wrapping on the bottom line (box width is 44 chars + 1 space = 45)
+  local cols=$(tput cols 2>/dev/null || echo 80)
+  local max_label=$((cols - width - 6))
+  if [ "$max_label" -gt 3 ] && [ "${#label}" -gt "$max_label" ]; then
+    label="${label:0:$((max_label - 3))}..."
+  fi
+
   if [ "$redraw" -eq 1 ]; then
     tput cuu 3
   fi
