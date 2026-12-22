@@ -80,7 +80,7 @@ draw_progress_bar() {
   for ((i = 0; i < empty; i++)); do bar_empty+="░"; done
 
   local border=""
-  for ((i = 0; i < width + 2; i++)); do border+="═"; done
+  for ((i = 0; i < width + 2; i++)); do border+="━"; done
 
   # Prevent line wrapping on the bottom line (box width is 44 chars + 1 space = 45)
   local cols=$(tput cols 2>/dev/null || echo 80)
@@ -93,9 +93,9 @@ draw_progress_bar() {
     tput cuu 3
   fi
 
-  printf "╔%s╗\033[K\n" "$border"
-  printf "║ %s%s ║ %3d%% (%d/%d)\033[K\n" "$bar_filled" "$bar_empty" "$percent" "$current" "$total"
-  printf "╚%s╝ %s\033[K\n" "$border" "$label"
+  printf "  ┏%s┓\033[K\n" "$border"
+  printf "  ┃ %s%s ┃ %3d%% (%d/%d)\033[K\n" "$bar_filled" "$bar_empty" "$percent" "$current" "$total"
+  printf "  ┗%s┛ %s\033[K\n" "$border" "$label"
 }
 
 # =============================
