@@ -173,9 +173,9 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
 
     TEMP_DIR=$(mktemp -d)
 
-    if ! git clone --quiet "https://github.com{repo}.git" "$TEMP_DIR/$repo_name" > /dev/null 2>&1; then
+    if ! git clone --quiet "https://github.com" "$TEMP_DIR/$repo_name" > /dev/null 2>&1; then
       rm -rf "$TEMP_DIR"
-      echo -e "\nError: Failed to clone https://github.com{repo}.git"
+      echo -e "\nError: Failed to clone https://github.com"
       exit 1
     fi
 
