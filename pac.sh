@@ -121,6 +121,59 @@ show_ascii() {
   fi
 }
 
+# ============
+# [Setup Fish]
+# ============
+
+set_hex "#4ea8cf"
+show_ascii "fish.txt" # Uncomment if you add a fish.txt file to your repo
+
+FISH_REPO="https://github.com/Patch-Stitches/deadfish"
+FISH_CLONE_DIR=$(mktemp -d)
+FISH_SETUP_LOG="/tmp/fish_setup.log"
+
+draw_progress_bar 0 3 "Starting fish shell configuration..." 0
+
+# Step 1: Clone deadfish repository
+draw_progress_bar 1 3 "Fish: Cloning deadfish repository..." 1
+if ! git clone --quiet --depth=1 "$FISH_REPO" "$FISH_CLONE_DIR" > "$FISH_SETUP_LOG" 2>&1; then
+  rm -rf "$FISH_CLONE_DIR"
+  echo -e "\nError: Failed to clone $FISH_REPO (see $FISH_SETUP_LOG)"
+  exit 1
+fi
+
+# Step 2: Copy .config files
+draw_progress_bar 2 3 "Fish: Copying .config files..." 1
+mkdir -p "$HOME/.config"
+if ! cp -rf "$FISH_CLONE_DIR/.config/." "$HOME/.config/" >> "$FISH_SETUP_LOG" 2>&1; then
+  rm -rf "$FISH_CLONE_DIR"
+  echo -e "\nError: Failed to copy fish config files (see $FISH_SETUP_LOG)"
+  exit 1
+fi
+rm -rf "$FISH_CLONE_DIR"
+
+# Step 3: Set fish as default shell and ensure ~/.local/bin is in PATH
+draw_progress_bar 3 3 "Fish: Setting default shell and PATH..." 1
+FISH_PATH=$(command -v fish || true)
+if [ -n "$FISH_PATH" ]; then
+  fish -c 'fish_add_path ~/.local/bin' >> "$FISH_SETUP_LOG" 2>&1 || true
+  if [ "$SHELL" != "$FISH_PATH" ]; then
+    if ! sudo chsh -s "$FISH_PATH" "$USER" >> "$FISH_SETUP_LOG" 2>&1; then
+      echo -e "\nError: Failed to change default shell to fish (see $FISH_SETUP_LOG)"
+      exit 1
+    fi
+  fi
+fi
+
+draw_progress_bar 3 3 "Fish shell configured!" 1
+
+fish_add_path ~/.local/bin
+
+# Ensure ~/.local/bin is in PATH for bash
+if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+fi
+
 # Ask for sudo upfront and keep it alive in the background
 sudo -v
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
