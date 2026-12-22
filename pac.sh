@@ -15,6 +15,9 @@ fi
 sudo -v
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
+# Hide the cursor for clean progress bar animations
+tput civis 2>/dev/null || true
+
 # ===================================================
 # [Define your package lists] [Pacman] [Yay] [Source]
 # ===================================================
@@ -110,6 +113,7 @@ ASCII_DIR="$HOME/Downloads/temp"
 
 cleanup() {
   rm -rf "$ASCII_DIR"
+  tput cnorm 2>/dev/null || true
   printf "\033[0m"
 }
 trap cleanup EXIT
