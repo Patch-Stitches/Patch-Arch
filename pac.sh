@@ -24,6 +24,7 @@ PACMAN_PACKAGES=(
   "kitty"
   "neovim"
   "systemctl-tui"
+  "fluidsynth"
 )
 
 AUR_PACKAGES=(
@@ -388,9 +389,6 @@ draw_progress_bar 3 3 "Fish shell configured!" 1
 if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
   echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
 fi
-
-fish
-fish_add_path ~/.local/bin
 
 # Ask for sudo upfront and keep it alive in the background
 sudo -v
