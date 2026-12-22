@@ -162,20 +162,17 @@ draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 # ===================================
 TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
 
-if [ "$TOTAL_GITHUB" -gt 0 ]; then
-  CURRENT=0
-  draw_progress_bar 0 "$TOTAL_GITHUB" "Starting GitHub source builds..." 0
-
   for repo in "${GITHUB_PACKAGES[@]}"; do
     CURRENT=$((CURRENT + 1))
     repo_name=$(basename "$repo")
     draw_progress_bar "$CURRENT" "$TOTAL_GITHUB" "GitHub: Building $repo..." 1
 
     TEMP_DIR=$(mktemp -d)
+    REPO_URL="https://github.com"
 
-    if ! git clone --quiet "https://github.com" "$TEMP_DIR/$repo_name" > /dev/null 2>&1; then
+    if ! git clone --quiet "$REPO_URL" "$TEMP_DIR/$repo_name" > /dev/null 2>&1; then
       rm -rf "$TEMP_DIR"
-      echo -e "\nError: Failed to clone https://github.com"
+      echo -e "\nError: Failed to clone $REPO_URL"
       exit 1
     fi
 
