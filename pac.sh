@@ -20,10 +20,15 @@ PACMAN_PACKAGES=(
 )
 
 AUR_PACKAGES=(
-  "zen-browser-bin"
+  "zen-browser"
   "linecast"
   "calinator-bin"
   "gophertube"
+)
+
+# Format: "owner/repo" (Repositories must contain a PKGBUILD in their root)
+GITHUB_PACKAGES=(
+  "Patch-Stitches/ash"
 )
 
 # ==========================================
@@ -34,7 +39,7 @@ draw_progress_bar() {
   local current=$1
   local total=$2
   local label=$3
-  local redraw=${4:-1} # Defaults to 1 (overwrite previous bar)
+  local redraw=${4:-1}
   local width=40
 
   local percent=$((current * 100 / total))
@@ -49,7 +54,6 @@ draw_progress_bar() {
   local border=""
   for ((i = 0; i < width + 2; i++)); do border+="═"; done
 
-  # Only move cursor up 3 lines if redraw=1
   if [ "$redraw" -eq 1 ]; then
     tput cuu 3
   fi
@@ -59,7 +63,7 @@ draw_progress_bar() {
   printf "╚%s╝ %s\033[K\n" "$border" "$label"
 }
 
-# Ask for sudo upfront and keep it alive in the background during long AUR builds
+# Ask for sudo upfront and keep it alive in the background
 sudo -v
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
@@ -92,7 +96,7 @@ if ! command -v yay &> /dev/null; then
   TEMP_DIR=$(mktemp -d)
   
   draw_progress_bar 1 3 "Cloning yay repository..." 1
-  git clone --quiet https://aur.archlinux.org/yay.git "$TEMP_DIR/yay"
+  git clone --quiet https://archlinux.org "$TEMP_DIR/yay"
   
   draw_progress_bar 2 3 "Building and installing yay..." 1
   (
@@ -118,10 +122,43 @@ for pkg in "${AUR_PACKAGES[@]}"; do
   CURRENT=$((CURRENT + 1))
   draw_progress_bar "$CURRENT" "$TOTAL_AUR" "AUR: Installing $pkg..." 1
   
-  # --answerclean None and --answerdiff None prevent yay from pausing for interactive prompts
   if ! yay -S --needed --noconfirm --answerclean None --answerdiff None "$pkg" > /dev/null 2>&1; then
     echo -e "\nError: Failed to install AUR package: $pkg"
     exit 1
   fi
 done
 draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
+
+# ===================================
+# [ 3. Build & Install GitHub Repos]
+# ===================================
+TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
+
+if [ "$TOTAL_GITHUB" -gt 0 ]; then
+  CURRENT=0
+  draw_progress_bar 0 "$TOTAL_GITHUB" "Starting GitHub source builds..." 0
+
+  for repo in "${GITHUB_PACKAGES[@]}"; do
+    CURRENT=$((CURRENT + 1))
+    repo_name=$(basename "$repo")
+    draw_progress_bar "$CURRENT" "$TOTAL_GITHUB" "GitHub: Building $repo..." 1
+
+    TEMP_DIR=$(mktemp -d)
+
+    if ! git clone --quiet "https://github.com{repo}.git" "$TEMP_DIR/$repo_name" > /dev/null 2>&1; then
+      rm -rf "$TEMP_DIR"
+      echo -e "\nError: Failed to clone https://github.com{repo}.git"
+      exit 1
+    fi
+
+    if ! (cd "$TEMP_DIR/$repo_name" && makepkg -si --needed --noconfirm > /dev/null 2>&1); then
+      rm -rf "$TEMP_DIR"
+      echo -e "\nError: makepkg failed for $repo (check if PKGBUILD exists)"
+      exit 1
+    fi
+
+    rm -rf "$TEMP_DIR"
+  done
+
+  draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" "All GitHub packages built and installed!" 1
+fi
