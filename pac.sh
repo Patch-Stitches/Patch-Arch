@@ -20,7 +20,7 @@ PACMAN_PACKAGES=(
 )
 
 AUR_PACKAGES=(
-  "zen-browser"
+  "zen-browser-bin"
   "linecast"
   "calinator-bin"
   "gophertube"
