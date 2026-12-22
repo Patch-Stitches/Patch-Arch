@@ -168,13 +168,17 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
       exit 1
     fi
 
-    if ! (cd "$TEMP_DIR/$repo_name" && makepkg -si --needed --noconfirm > /dev/null 2>&1); then
+    cd "$TEMP_DIR/$repo_name"
+    if ! makepkg -si --needed --noconfirm > /dev/null 2>&1; then
+      cd - > /dev/null
       rm -rf "$TEMP_DIR"
-      echo -e "\nError: makepkg failed for $repo (check if PKGBUILD exists)"
+      echo -e "\nError: makepkg failed for $repo - check if PKGBUILD exists"
       exit 1
     fi
+    cd - > /dev/null
 
     rm -rf "$TEMP_DIR"
+
   done
 
   draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" "All GitHub packages built and installed!" 1
