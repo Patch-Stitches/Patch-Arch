@@ -174,7 +174,7 @@ show_ascii "git.txt"
     draw_progress_bar "$CURRENT" "$TOTAL_GITHUB" "GitHub: Building $repo..." 1
 
     TEMP_DIR=$(mktemp -d)
-    REPO_URL="https://github.com"
+    REPO_URL="https://github.com/$repo.git"
 
     if ! git clone --quiet "$REPO_URL" "$TEMP_DIR/$repo_name" > /dev/null 2>&1; then
       rm -rf "$TEMP_DIR"
