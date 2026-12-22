@@ -11,6 +11,10 @@ if [ "$EUID" -eq 0 ]; then
   exit 1
 fi
 
+# Ask for sudo upfront and keep it alive in the background
+sudo -v
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+
 # ===================================================
 # [Define your package lists] [Pacman] [Yay] [Source]
 # ===================================================
@@ -83,8 +87,8 @@ draw_progress_bar() {
   for ((i = 0; i < width + 2; i++)); do border+="━"; done
 
   # Prevent line wrapping on the bottom line (box width is 44 chars + 1 space = 45)
-  local cols=$(tput cols 2>/dev/null || echo 80)
-  local max_label=$((cols - width - 6))
+local cols=$(tput cols 2>/dev/null || echo 80)
+  local max_label=$((cols - width - 9))
   if [ "$max_label" -gt 3 ] && [ "${#label}" -gt "$max_label" ]; then
     label="${label:0:$((max_label - 3))}..."
   fi
@@ -104,8 +108,11 @@ draw_progress_bar() {
 ASCII_REPO="https://github.com/Patch-Stitches/Patch-Arch"
 ASCII_DIR="$HOME/Downloads/temp"
 
-# Automatically delete ~/Downloads/temp when the script finishes or crashes
-trap 'rm -rf "$ASCII_DIR"' EXIT
+cleanup() {
+  rm -rf "$ASCII_DIR"
+  printf "\033[0m"
+}
+trap cleanup EXIT
 
 # Start with a clean directory and clone silently
 rm -rf "$ASCII_DIR"
@@ -389,10 +396,6 @@ draw_progress_bar 3 3 "Fish shell configured!" 1
 if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
   echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
 fi
-
-# Ask for sudo upfront and keep it alive in the background
-sudo -v
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
 # ===============
 # [End of script]
