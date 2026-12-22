@@ -18,9 +18,12 @@ PACMAN_PACKAGES=(
   "base-devel"
   "git"
   "curl"
-  "neovim"
   "fish"
+  "python-pip"
+# [Utilities]
   "kitty"
+  "neovim"
+  "systemctl-tui"
 )
 
 AUR_PACKAGES=(
@@ -31,6 +34,12 @@ AUR_PACKAGES=(
   "durdraw"
 )
 
+PIP_PACKAGES=(
+   "asciimol"
+   "upiano"
+   
+)
+
 # Format: "owner/repo" (Repositories must contain a PKGBUILD in their root)
 GITHUB_PACKAGES=(
   "Patch-Stitches/ash"
@@ -39,7 +48,6 @@ GITHUB_PACKAGES=(
 # ==============================================
 # [Formula to set hex values as the print color]
 # ==============================================
-
 set_hex() {
     local hex="${1#\#}"
     
@@ -49,7 +57,6 @@ set_hex() {
     
     printf "\033[38;2;%d;%d;%dm" "$r" "$g" "$b"
 }
-
 
 # ========================================================================
 # Reusable Box-Drawing Progress Bar Function
@@ -113,9 +120,6 @@ show_ascii() {
     echo ""
   fi
 }
-
-# Example usage: displays $ASCII_DIR/ascii/pacman.txt if present
-
 
 # Ask for sudo upfront and keep it alive in the background
 sudo -v
@@ -192,8 +196,33 @@ for pkg in "${AUR_PACKAGES[@]}"; do
 done
 draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 
+# ============================
+# [ 3. Install Pip Packages]
+# ============================
+set_hex "#c94a6a"
+show_ascii "pip.txt"
+
+TOTAL_PIP=${#PIP_PACKAGES[@]}
+
+if [ "$TOTAL_PIP" -gt 0 ]; then
+  CURRENT=0
+  draw_progress_bar 0 "$TOTAL_PIP" "Starting pip package installation..." 0
+
+  for pkg in "${PIP_PACKAGES[@]}"; do
+    CURRENT=$((CURRENT + 1))
+    draw_progress_bar "$CURRENT" "$TOTAL_PIP" "Pip: Installing $pkg..." 1
+
+    if ! pip install --user --break-system-packages "$pkg" > /dev/null 2>&1; then
+      echo -e "\nError: Failed to install pip package: $pkg"
+      exit 1
+    fi
+  done
+
+  draw_progress_bar "$TOTAL_PIP" "$TOTAL_PIP" "All pip packages installed!" 1
+fi
+
 # ==================================
-# [ 3. Build & Install GitHub Repos]
+# [ 4. Build & Install GitHub Repos]
 # ==================================
 set_hex "#cf664e"
 show_ascii "git.txt"
