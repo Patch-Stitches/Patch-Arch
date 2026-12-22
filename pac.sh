@@ -1,5 +1,19 @@
 #!/bin/bash
 
+trap 'printf "\033[0m"' EXIT
+
+set_hex() {
+    # Strip leading '#' if present
+    local hex="${1#\#}"
+    
+    # Convert 2-character hex pairs to decimal RGB
+    local r=$((16#${hex:0:2}))
+    local g=$((16#${hex:2:2}))
+    local b=$((16#${hex:4:2}))
+    
+    printf "\033[38;2;%d;%d;%dm" "$r" "$g" "$b"
+}
+
 # Exit immediately if a command exits with a non-zero status
 set -e
 
@@ -97,6 +111,8 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 # =============================
 # [ 1. Install Pacman Packages]
 # =============================
+set_hex "#f5b642"
+
 show_ascii "pacman.txt"
 
 draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "Updating system repositories..." 0
@@ -119,6 +135,8 @@ draw_progress_bar "$TOTAL_PACMAN" "$TOTAL_PACMAN" "All pacman packages installed
 # =============================
 # [ 2.1 Install yay]
 # =============================
+set_hex "#e0994c"
+
 show_ascii "yay.txt"
 
 if ! command -v yay &> /dev/null; then
@@ -143,6 +161,8 @@ fi
 # =============================
 # [ 2.2 Install yay packages]
 # =============================
+set_hex "#cf824e"
+
 show_ascii "box.txt"
 
 TOTAL_AUR=${#AUR_PACKAGES[@]}
@@ -164,6 +184,8 @@ draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 # ===================================
 # [ 3. Build & Install GitHub Repos]
 # ===================================
+set_hex "#cf664e"
+
 TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
 
 show_ascii "git.txt"
@@ -196,3 +218,11 @@ show_ascii "git.txt"
 
   draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" "All GitHub packages built and installed!" 1
 fi
+
+set_hex "#cf4e4e"
+
+    printf "  ┌─────────────────┐   ┌───────────────────────────────────────┐   ┌───┐\n"
+    printf "  │ Setup complete! │   │ Enjoy a lively system for dead people │   │  │\n"
+    printf "  └─────────────────┘   └───────────────────────────────────────┘   └───┘\n" 
+
+    printf "\n" 
