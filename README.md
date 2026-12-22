@@ -1,9 +1,12 @@
-# Patch-Arch
+# Patch Arch
+
+Modular Bash script to install multiple packages from different sources.
 
 | PM | Packages |
 |---|---|
-| Pacman | `base-devel` `git` `curl` `neovim` `fish` `fish` `kitty` |
-| Yay | `zen-browser` `linecast` `calinator-bin` `gophertube` |
+| Pacman | `base-devel` `git` `curl` `fish` `kitty` `python-pip` `kitty` `neovim` `systemctl-tui` `fluidsynth` |
+| Yay | `zen-browser-bin` `linecast` `calinator-bin` `gophertube` `durdraw` |
+| PIP | `asciimol` `upiano` |
 | Build from source | `ash` |
 
 Install Script
