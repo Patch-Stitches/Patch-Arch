@@ -211,25 +211,58 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
     cd "$TEMP_DIR/$repo_name"
 
     # Auto-detect build system
+    # Auto-detect build system and install binary
     if [ -f "PKGBUILD" ]; then
-      BUILD_CMD="makepkg -si --needed --noconfirm"
+      if ! makepkg -si --needed --noconfirm >> "$BUILD_LOG" 2>&1; then
+        cd - > /dev/null
+        rm -rf "$TEMP_DIR"
+        echo -e "\nError: makepkg failed for $repo (check $BUILD_LOG)"
+        exit 1
+      fi
     elif [ -f "Makefile" ] || [ -f "makefile" ]; then
-      BUILD_CMD="make && sudo make install"
+      if ! make >> "$BUILD_LOG" 2>&1; then
+        cd - > /dev/null
+        rm -rf "$TEMP_DIR"
+        echo -e "\nError: make failed for $repo (check $BUILD_LOG)"
+        exit 1
+      fi
+
+      # Try 'make install' first; if no install target exists, copy the compiled binary to /usr/local/bin/
+      if ! sudo make install >> "$BUILD_LOG" 2>&1; then
+        if [ -f "$repo_name" ] && [ -x "$repo_name" ]; then
+          sudo install -Dm755 "$repo_name" "/usr/local/bin/$repo_name"
+        else
+          # Fallback: find any newly built executable in the repo root (excluding scripts if a compiled binary exists)
+          BIN_FILE=$(find . -maxdepth 2 -type f -executable ! -path "./.git/*" ! -name "*.sh" | head -n 1)
+          if [ -n "$BIN_FILE" ]; then
+            sudo install -Dm755 "$BIN_FILE" "/usr/local/bin/$(basename "$BIN_FILE")"
+          else
+            cd - > /dev/null
+            rm -rf "$TEMP_DIR"
+            echo -e "\nError: Could not find compiled binary for $repo to move to /usr/local/bin/"
+            exit 1
+          fi
+        fi
+      fi
     elif [ -f "Cargo.toml" ]; then
-      BUILD_CMD="cargo install --path ."
+      if ! cargo install --path . >> "$BUILD_LOG" 2>&1; then
+        cd - > /dev/null
+        rm -rf "$TEMP_DIR"
+        echo -e "\nError: cargo install failed for $repo (check $BUILD_LOG)"
+        exit 1
+      fi
     elif [ -f "install.sh" ]; then
-      BUILD_CMD="chmod +x install.sh && ./install.sh"
+      chmod +x install.sh
+      if ! ./install.sh >> "$BUILD_LOG" 2>&1; then
+        cd - > /dev/null
+        rm -rf "$TEMP_DIR"
+        echo -e "\nError: install.sh failed for $repo (check $BUILD_LOG)"
+        exit 1
+      fi
     else
       cd - > /dev/null
       rm -rf "$TEMP_DIR"
-      echo -e "\nError: No PKGBUILD, Makefile, Cargo.toml, or install.sh found in $repo"
-      exit 1
-    fi
-
-    if ! eval "$BUILD_CMD" >> "$BUILD_LOG" 2>&1; then
-      cd - > /dev/null
-      rm -rf "$TEMP_DIR"
-      echo -e "\nError: Build failed for $repo (check $BUILD_LOG for details)"
+      echo -e "\nError: No supported build file found in $repo"
       exit 1
     fi
 
