@@ -116,16 +116,16 @@ if ! command -v yay &> /dev/null; then
   git clone --quiet https://archlinux.org "$TEMP_DIR/yay"
   
   draw_progress_bar 2 3 "Building and installing yay..." 1
-  (
-    cd "$TEMP_DIR/yay"
-    makepkg -si --noconfirm > /dev/null 2>&1
-  )
+  cd "$TEMP_DIR/yay"
+  makepkg -si --noconfirm > /dev/null 2>&1
+  cd - > /dev/null
   
   rm -rf "$TEMP_DIR"
   draw_progress_bar 3 3 "yay installed successfully!" 1
 else
-  draw_progress_bar 1 1 "yay is already installed (skipped)" 0
+  draw_progress_bar 1 1 "yay is already installed - skipped" 0
 fi
+
 
 # =============================
 # [ 2.2 Install yay packages]
