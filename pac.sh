@@ -185,10 +185,13 @@ draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 # [ 3. Build & Install GitHub Repos]
 # ===================================
 set_hex "#cf664e"
+show_ascii "git.txt"
 
 TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
 
-show_ascii "git.txt"
+if [ "$TOTAL_GITHUB" -gt 0 ]; then
+  CURRENT=0
+  draw_progress_bar 0 "$TOTAL_GITHUB" "Starting GitHub source builds..." 0
 
   for repo in "${GITHUB_PACKAGES[@]}"; do
     CURRENT=$((CURRENT + 1))
@@ -197,22 +200,40 @@ show_ascii "git.txt"
 
     TEMP_DIR=$(mktemp -d)
     REPO_URL="https://github.com/$repo.git"
+    BUILD_LOG="/tmp/build_${repo_name}.log"
 
-    if ! git clone --quiet "$REPO_URL" "$TEMP_DIR/$repo_name" > /dev/null 2>&1; then
+    if ! git clone --quiet "$REPO_URL" "$TEMP_DIR/$repo_name" > "$BUILD_LOG" 2>&1; then
       rm -rf "$TEMP_DIR"
-      echo -e "\nError: Failed to clone $REPO_URL"
+      echo -e "\nError: Failed to clone $REPO_URL (see $BUILD_LOG)"
       exit 1
     fi
 
     cd "$TEMP_DIR/$repo_name"
-    if ! makepkg -si --needed --noconfirm > /dev/null 2>&1; then
+
+    # Auto-detect build system
+    if [ -f "PKGBUILD" ]; then
+      BUILD_CMD="makepkg -si --needed --noconfirm"
+    elif [ -f "Makefile" ] || [ -f "makefile" ]; then
+      BUILD_CMD="make && sudo make install"
+    elif [ -f "Cargo.toml" ]; then
+      BUILD_CMD="cargo install --path ."
+    elif [ -f "install.sh" ]; then
+      BUILD_CMD="chmod +x install.sh && ./install.sh"
+    else
       cd - > /dev/null
       rm -rf "$TEMP_DIR"
-      echo -e "\nError: makepkg failed for $repo - check if PKGBUILD exists"
+      echo -e "\nError: No PKGBUILD, Makefile, Cargo.toml, or install.sh found in $repo"
       exit 1
     fi
-    cd - > /dev/null
 
+    if ! eval "$BUILD_CMD" >> "$BUILD_LOG" 2>&1; then
+      cd - > /dev/null
+      rm -rf "$TEMP_DIR"
+      echo -e "\nError: Build failed for $repo (check $BUILD_LOG for details)"
+      exit 1
+    fi
+
+    cd - > /dev/null
     rm -rf "$TEMP_DIR"
   done
 
@@ -220,9 +241,8 @@ show_ascii "git.txt"
 fi
 
 set_hex "#cf4e4e"
-
-    printf "  ┌─────────────────┐   ┌───────────────────────────────────────┐   ┌───┐\n"
-    printf "  │ Setup complete! │   │ Enjoy a lively system for dead people │   │  │\n"
-    printf "  └─────────────────┘   └───────────────────────────────────────┘   └───┘\n" 
-
-    printf "\n" 
+printf "\n"
+printf "  ┌─────────────────┐   ┌───────────────────────────────────────┐   ┌───┐\n"
+printf "  │ Setup complete! │   │ Enjoy a lively system for dead people │   │  │\n"
+printf "  └─────────────────┘   └───────────────────────────────────────┘   └───┘\n"
+printf "\n"
