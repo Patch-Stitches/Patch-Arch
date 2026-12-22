@@ -4,6 +4,7 @@
 |---|---|
 | Pacman | `base-devel` `git` `curl` `neovim` `fish` `fish` `kitty` |
 | Yay | `zen-browser` `linecast` `calinator-bin` `gophertube` |
+| Build from source | `ash` |
 
 Install Script
 
