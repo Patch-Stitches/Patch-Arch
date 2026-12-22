@@ -20,7 +20,7 @@ PACMAN_PACKAGES=(
 )
 
 AUR_PACKAGES=(
-  "zen-browser"
+  "zen-browser-bin"
   "linecast"
   "calinator-bin"
   "gophertube"
@@ -63,6 +63,21 @@ draw_progress_bar() {
   printf "╚%s╝ %s\033[K\n" "$border" "$label"
 }
 
+# =============================
+# [Clone Repo for ascii art]
+# =============================
+ASCII_REPO="https://github.com/Patch-Stitches/Patch-Arch"
+ASCII_DIR="$HOME/Downloads/temp"
+
+# Automatically delete ~/Downloads/temp when the script finishes or crashes
+trap 'rm -rf "$ASCII_DIR"' EXIT
+
+# Start with a clean directory and clone silently
+rm -rf "$ASCII_DIR"
+mkdir -p "$HOME/Downloads"
+git clone --quiet --depth 1 "$ASCII_REPO" "$ASCII_DIR" > /dev/null 2>&1
+
+
 # Ask for sudo upfront and keep it alive in the background
 sudo -v
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
@@ -70,6 +85,8 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 # =============================
 # [ 1. Install Pacman Packages]
 # =============================
+
+cat "$HOME/Downloads/Patch-Arch/ascii/pacman.txt
 draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "Updating system repositories..." 0
 sudo pacman -Syu --noconfirm > /dev/null 2>&1
 
