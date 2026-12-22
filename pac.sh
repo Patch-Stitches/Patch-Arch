@@ -28,86 +28,100 @@ AUR_PACKAGES=(
 
 # ==========================================
 # Reusable Box-Drawing Progress Bar Function
-# Usage: draw_progress_bar <current> <total> <label>
+# Usage: draw_progress_bar <current> <total> <label> [redraw: 1=yes, 0=no]
 # ==========================================
 draw_progress_bar() {
   local current=$1
   local total=$2
   local label=$3
-  local width=40 # Width of the bar inside the box
+  local redraw=${4:-1} # Defaults to 1 (overwrite previous bar)
+  local width=40
 
-  # Calculate percentages and block counts
   local percent=$((current * 100 / total))
   local filled=$((current * width / total))
   local empty=$((width - filled))
 
-  # Build the filled (█) and empty (░) strings
   local bar_filled=""
   local bar_empty=""
   for ((i = 0; i < filled; i++)); do bar_filled+="█"; done
   for ((i = 0; i < empty; i++)); do bar_empty+="░"; done
 
-  # Build the top/bottom box borders (═)
   local border=""
   for ((i = 0; i < width + 2; i++)); do border+="═"; done
 
-  # Clear previous 3 lines if this isn't the first iteration
-  if [ "$current" -gt 1 ]; then
+  # Only move cursor up 3 lines if redraw=1
+  if [ "$redraw" -eq 1 ]; then
     tput cuu 3
   fi
 
-  # Draw the 3-line Unicode box and clear to end of line (\033[K) to prevent ghost text
   printf "╔%s╗\033[K\n" "$border"
   printf "║ %s%s ║ %3d%% (%d/%d)\033[K\n" "$bar_filled" "$bar_empty" "$percent" "$current" "$total"
   printf "╚%s╝ %s\033[K\n" "$border" "$label"
 }
 
-# Ask for sudo upfront so the password prompt doesn't break the progress bar UI
-echo ">>> Authenticating sudo..."
+# Ask for sudo upfront and keep it alive in the background during long AUR builds
 sudo -v
-
-# ==================================================================
-# ==================================================================
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
 # =============================
 # [ 1. Install Pacman Packages]
 # =============================
+draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "Updating system repositories..." 0
+sudo pacman -Syu --noconfirm > /dev/null 2>&1
 
-echo ">>> Updating system repositories and core system..."
-sudo pacman -Syu --noconfirm > /dev/null
-
-echo ">>> Installing official packages..."
 TOTAL_PACMAN=${#PACMAN_PACKAGES[@]}
 CURRENT=0
 
 for pkg in "${PACMAN_PACKAGES[@]}"; do
   CURRENT=$((CURRENT + 1))
-  draw_progress_bar "$CURRENT" "$TOTAL_PACMAN" "Installing: $pkg..."
+  draw_progress_bar "$CURRENT" "$TOTAL_PACMAN" "Pacman: Installing $pkg..." 1
   
-  # Install silently; if it fails, exit cleanly
   if ! sudo pacman -S --needed --noconfirm "$pkg" > /dev/null 2>&1; then
     echo -e "\nError: Failed to install $pkg"
     exit 1
   fi
 done
-draw_progress_bar "$TOTAL_PACMAN" "$TOTAL_PACMAN" "All pacman packages installed!"
+draw_progress_bar "$TOTAL_PACMAN" "$TOTAL_PACMAN" "All pacman packages installed!" 1
 
-#==[ 2.1 Install yay if it is not already installed]
+# =============================
+# [ 2.1 Install yay]
+# =============================
 if ! command -v yay &> /dev/null; then
-  echo ">>> Installing yay..."
+  draw_progress_bar 0 3 "Preparing to install yay..." 0
+  
   TEMP_DIR=$(mktemp -d)
-  git clone https://aur.archlinux.org/yay.git "$TEMP_DIR/yay"
-  cd "$TEMP_DIR/yay"
-  makepkg -si --noconfirm
-  cd - > /dev/null
+  
+  draw_progress_bar 1 3 "Cloning yay repository..." 1
+  git clone --quiet https://aur.archlinux.org/yay.git "$TEMP_DIR/yay"
+  
+  draw_progress_bar 2 3 "Building and installing yay..." 1
+  (
+    cd "$TEMP_DIR/yay"
+    makepkg -si --noconfirm > /dev/null 2>&1
+  )
+  
   rm -rf "$TEMP_DIR"
+  draw_progress_bar 3 3 "yay installed successfully!" 1
 else
-  echo ">>> yay is already installed, skipping..."
+  draw_progress_bar 1 1 "yay is already installed (skipped)" 0
 fi
 
-#==[ 2.2 Install yay packages]
+# =============================
+# [ 2.2 Install yay packages]
+# =============================
+TOTAL_AUR=${#AUR_PACKAGES[@]}
+CURRENT=0
 
-echo ">>> Installing AUR packages..."
-yay -S --needed --noconfirm "${AUR_PACKAGES[@]}"
+draw_progress_bar 0 "$TOTAL_AUR" "Starting AUR package installation..." 0
 
-echo ">>> All packages installed successfully!"
+for pkg in "${AUR_PACKAGES[@]}"; do
+  CURRENT=$((CURRENT + 1))
+  draw_progress_bar "$CURRENT" "$TOTAL_AUR" "AUR: Installing $pkg..." 1
+  
+  # --answerclean None and --answerdiff None prevent yay from pausing for interactive prompts
+  if ! yay -S --needed --noconfirm --answerclean None --answerdiff None "$pkg" > /dev/null 2>&1; then
+    echo -e "\nError: Failed to install AUR package: $pkg"
+    exit 1
+  fi
+done
+draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
