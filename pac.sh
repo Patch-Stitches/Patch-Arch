@@ -186,7 +186,7 @@ printf "  ┃ █▀█ ▄▀█ █▀▀ █▀▄▀█ ▄▀█ █▄ █
 printf "  ┃ █▀▀ █▀█ █▄▄ █ ▀ █ █▀█ █ ▀█ ┃\n"
 printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
 
-draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "Updating system repositories..." 0
+draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "󰚰 [Pacman]: Updating pkgs..." 0
 sudo pacman -Syu --noconfirm > /dev/null 2>&1
 
 TOTAL_PACMAN=${#PACMAN_PACKAGES[@]}
@@ -194,14 +194,14 @@ CURRENT=0
 
 for pkg in "${PACMAN_PACKAGES[@]}"; do
   CURRENT=$((CURRENT + 1))
-  draw_progress_bar "$CURRENT" "$TOTAL_PACMAN" "Pacman: Installing $pkg..." 1
+  draw_progress_bar "$CURRENT" "$TOTAL_PACMAN" "󰏔 [Pacman]: Installing $pkg..." 1
   
   if ! sudo pacman -S --needed --noconfirm "$pkg" > /dev/null 2>&1; then
-    echo -e "\nError: Failed to install $pkg"
+    echo -e "\n [Pacman]\n[Error]: Failed to install $pkg"
     exit 1
   fi
 done
-draw_progress_bar "$TOTAL_PACMAN" "$TOTAL_PACMAN" "All pacman packages installed!" 1
+draw_progress_bar "$TOTAL_PACMAN" "$TOTAL_PACMAN" "󰮯 [Pacman]: Pkgs installed!" 1
 
 # ==================
 # [ 2.1 Install yay]
@@ -215,22 +215,22 @@ printf "  ┃  █  █▀█  █  ┃\n"
 printf "  ┗━━━━━━━━━━━━━┛\n"
 
 if ! command -v yay &> /dev/null; then
-  draw_progress_bar 0 3 "Preparing to install yay..." 0
+  draw_progress_bar 0 3 "󱝏 [yay]: Preparing to install..." 0
   
   TEMP_DIR=$(mktemp -d)
   
-  draw_progress_bar 1 3 "Cloning yay repository..." 1
+  draw_progress_bar 1 3 "󱝩 [yay]: Cloning..." 1
   git clone --quiet https://aur.archlinux.org/yay.git "$TEMP_DIR/yay"
   
-  draw_progress_bar 2 3 "Building and installing yay..." 1
+  draw_progress_bar 2 3 "󱝣 [yay]: installing..." 1
   cd "$TEMP_DIR/yay"
   makepkg -si --noconfirm > /dev/null 2>&1
   cd - > /dev/null
   
   rm -rf "$TEMP_DIR"
-  draw_progress_bar 3 3 "yay installed successfully!" 1
+  draw_progress_bar 3 3 "󱝍 [yay]: installed!" 1
 else
-  draw_progress_bar 1 1 "yay is already installed - skipped" 0
+  draw_progress_bar 1 1 "󱓽 [yay]: Skipped - already installed" 0
 fi
 
 # =============================
@@ -247,18 +247,18 @@ printf "  ┗━━━━━━━━━━━━━━━━━━━━━━�
 TOTAL_AUR=${#AUR_PACKAGES[@]}
 CURRENT=0
 
-draw_progress_bar 0 "$TOTAL_AUR" "Starting AUR package installation..." 0
+draw_progress_bar 0 "$TOTAL_AUR" "󱝩 [yay pkgs]: Connecting to AUR..." 0
 
 for pkg in "${AUR_PACKAGES[@]}"; do
   CURRENT=$((CURRENT + 1))
-  draw_progress_bar "$CURRENT" "$TOTAL_AUR" "AUR: Installing $pkg..." 1
+  draw_progress_bar "$CURRENT" "$TOTAL_AUR" "󱝣 [yay pkgs]: Installing $pkg..." 1
   
   if ! yay -S --needed --noconfirm --answerclean None --answerdiff None "$pkg" > /dev/null 2>&1; then
-    echo -e "\nError: Failed to install AUR package: $pkg"
+    echo -e "\n[yay]\n[Error]: Failed to install AUR package: $pkg"
     exit 1
   fi
 done
-draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
+draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "󱝍 [yay pkgs]: All AUR pkgs installed!" 1
 
 # ============================
 # [ 3. Install Pip Packages]
@@ -275,11 +275,11 @@ TOTAL_PIP=${#PIP_PACKAGES[@]}
 
 if [ "$TOTAL_PIP" -gt 0 ]; then
   CURRENT=0
-  draw_progress_bar 0 "$TOTAL_PIP" "Starting pip package installation..." 0
+  draw_progress_bar 0 "$TOTAL_PIP" " [pip]: Starting installation..." 0
 
   for pkg in "${PIP_PACKAGES[@]}"; do
     CURRENT=$((CURRENT + 1))
-    draw_progress_bar "$CURRENT" "$TOTAL_PIP" "Pip: Installing $pkg..." 1
+    draw_progress_bar "$CURRENT" "$TOTAL_PIP" " [pip]: Installing $pkg..." 1
 
     if ! pip install --user --break-system-packages "$pkg" > /dev/null 2>&1; then
       echo -e "\nError: Failed to install pip package: $pkg"
@@ -287,7 +287,7 @@ if [ "$TOTAL_PIP" -gt 0 ]; then
     fi
   done
 
-  draw_progress_bar "$TOTAL_PIP" "$TOTAL_PIP" "All pip packages installed!" 1
+  draw_progress_bar "$TOTAL_PIP" "$TOTAL_PIP" " [pip]: All pip packages installed!" 1
 fi
 
 # ==================================
@@ -305,12 +305,12 @@ TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
 
 if [ "$TOTAL_GITHUB" -gt 0 ]; then
   CURRENT=0
-  draw_progress_bar 0 "$TOTAL_GITHUB" "Starting GitHub source builds..." 0
+  draw_progress_bar 0 "$TOTAL_GITHUB" " [Github]: Starting source builds..." 0
 
   for repo in "${GITHUB_PACKAGES[@]}"; do
     CURRENT=$((CURRENT + 1))
     repo_name=$(basename "$repo")
-    draw_progress_bar "$CURRENT" "$TOTAL_GITHUB" "GitHub: Building $repo..." 1
+    draw_progress_bar "$CURRENT" "$TOTAL_GITHUB" "󰳏 [Github]: Building $repo from source..." 1
 
     TEMP_DIR=$(mktemp -d)
     REPO_URL="https://github.com/$repo.git"
@@ -412,7 +412,7 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
     rm -rf "$TEMP_DIR"
   done
 
-  draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" "All GitHub packages built and installed!" 1
+  draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" " [Github]: All packages built!" 1
 fi
 
 # =======================================
