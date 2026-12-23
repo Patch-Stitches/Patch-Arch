@@ -181,6 +181,11 @@ set_hex "#f5b642"
 
 show_ascii "pacman.txt"
 
+printf "  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
+printf "  ┃ █▀█ ▄▀█ █▀▀ █▀▄▀█ ▄▀█ █▄ █ ┃\n"
+printf "  ┃ █▀▀ █▀█ █▄▄ █ ▀ █ █▀█ █ ▀█ ┃\n"
+printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
+
 draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "Updating system repositories..." 0
 sudo pacman -Syu --noconfirm > /dev/null 2>&1
 
@@ -203,6 +208,11 @@ draw_progress_bar "$TOTAL_PACMAN" "$TOTAL_PACMAN" "All pacman packages installed
 # ==================
 set_hex "#e0994c"
 show_ascii "yay.txt"
+
+printf "  ┏━━━━━━━━━━━━━┓\n"
+printf "  ┃ █▄█ ▄▀█ █▄█ ┃\n"
+printf "  ┃  █  █▀█  █  ┃\n"
+printf "  ┗━━━━━━━━━━━━━┛\n"
 
 if ! command -v yay &> /dev/null; then
   draw_progress_bar 0 3 "Preparing to install yay..." 0
@@ -229,6 +239,11 @@ fi
 set_hex "#cf824e"
 show_ascii "box.txt"
 
+printf "  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
+printf "  ┃ █▄█ ▄▀█ █▄█   █▀█ █▄▀ █▀▀ ┃\n"
+printf "  ┃  █  █▀█  █    █▀▀ █ █ █▄█ ┃\n"
+printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
+
 TOTAL_AUR=${#AUR_PACKAGES[@]}
 CURRENT=0
 
@@ -250,6 +265,11 @@ draw_progress_bar "$TOTAL_AUR" "$TOTAL_AUR" "All AUR packages installed!" 1
 # ============================
 set_hex "#cf664e"
 show_ascii "pip.txt"
+
+printf "  ┏━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
+printf "  ┃ █▀█ █ █▀█   █▀█ █▄▀ █▀▀ ┃\n"
+printf "  ┃ █▀▀ █ █▀▀   █▀▀ █ █ █▄█ ┃\n"
+printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
 
 TOTAL_PIP=${#PIP_PACKAGES[@]}
 
@@ -275,6 +295,11 @@ fi
 # ==================================
 set_hex "#cf5b4e"
 show_ascii "git.txt"
+
+printf "  ┏━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
+printf "  ┃ █▀▀ █ ▀█▀ █ █ █ █ █▀█▄ ┃\n"
+printf "  ┃ █▄█ █  █  █▀█ █▄█ █▄▄█ ┃\n"
+printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
 
 TOTAL_GITHUB=${#GITHUB_PACKAGES[@]}
 
@@ -390,15 +415,10 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
   draw_progress_bar "$TOTAL_GITHUB" "$TOTAL_GITHUB" "All GitHub packages built and installed!" 1
 fi
 
-# ======================================
-# [Setup Fish] [Using Deadfish installer
-# ======================================
+# =======================================
+# [Setup Fish] [Using Deadfish installer]
+# =======================================
 curl -fsSL 'https://raw.githubusercontent.com/Patch-Stitches/deadfish/main/install.sh' -o /tmp/install.sh && chmod +x /tmp/install.sh && /tmp/install.sh
-
-# Ensure ~/.local/bin is in PATH for bash
-if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
-  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
-fi
 
 # ===============
 # [End of script]
