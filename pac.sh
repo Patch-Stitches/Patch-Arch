@@ -107,7 +107,7 @@ local cols=$(tput cols 2>/dev/null || echo 80)
 
   printf "  ┏%s┓\033[K\n" "$border"
   printf "  ┃ %s%s ┃ %3d%% (%d/%d)\033[K\n" "$bar_filled" "$bar_empty" "$percent" "$current" "$total"
-  printf "  ┗%s┛ %s\033[K\n" "$border" "$label"
+  printf "  ┗%s┛ %s\033[K" "$border" "$label"
 }
 
 # =============================
@@ -405,8 +405,7 @@ fi
 # ===============
 
 set_hex "#cf4e4e"
-printf "\n"
-printf "  ┌─────────────────┐   ┌───────────────────────────────────────┐   ┌───┐\n"
-printf "  │ Setup complete! │   │ Enjoy a lively system for dead people │   │  │\n"
-printf "  └─────────────────┘   └───────────────────────────────────────┘   └───┘\n"
+printf "  ┌─────────────────┐ ┌───┐\n"
+printf "  │ Setup complete! │ │  │\n"
+printf "  └─────────────────┘ └───┘\n"
 printf "\n"
