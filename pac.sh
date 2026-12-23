@@ -426,6 +426,6 @@ curl -fsSL 'https://raw.githubusercontent.com/Patch-Stitches/deadfish/main/insta
 
 set_hex "#cf4e4e"
 printf "  ┌─────────────────┐ ┌───┐\n"
-printf "  │ Setup complete! │ │  │\n"
+printf "  │ Setup complete! │ │  │\n"
 printf "  └─────────────────┘ └───┘\n"
 printf "\n"
