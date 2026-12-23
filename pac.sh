@@ -105,7 +105,7 @@ local cols=$(tput cols 2>/dev/null || echo 80)
     tput cuu 3
   fi
 
-  printf "  ┏%s┓\033[K\n" "$border"
+  printf "\n  ┏%s┓\033[K\n" "$border"
   printf "  ┃ %s%s ┃ %3d%% (%d/%d)\033[K\n" "$bar_filled" "$bar_empty" "$percent" "$current" "$total"
   printf "  ┗%s┛ %s\033[K" "$border" "$label"
 }
