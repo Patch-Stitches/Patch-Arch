@@ -1,5 +1,7 @@
 #!/bin/bash
 
+clear
+
 trap 'printf "\033[0m"' EXIT
 
 # Exit immediately if a command exits with a non-zero status
