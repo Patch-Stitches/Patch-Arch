@@ -29,6 +29,8 @@ PACMAN_PACKAGES=(
   "curl"
   "fish"
   "python-pip"
+  "unzip"
+  "fontconfig"
 # [Utilities]
   "kitty"
   "neovim"
