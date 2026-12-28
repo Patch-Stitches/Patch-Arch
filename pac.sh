@@ -449,7 +449,7 @@ fi
 # =======================================
 # [Setup Fish] [Using Deadfish installer]
 # =======================================
-curl -fsSL 'https://raw.githubusercontent.com/Patch-Stitches/deadfish/main/fishinstall.sh' -o /tmp/fishinstall.sh && chmod +x /tmp/fishinstall.sh && /tmp/fishinstall.sh
+curl -fsSL 'https://raw.githubusercontent.com/Patch-Stitches/deadfish/main/deadfish.sh' -o /tmp/deadfish.sh && chmod +x /tmp/deadfish.sh && /tmp/deadfish.sh
 
 # ===============
 # [End of script]
