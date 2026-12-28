@@ -1,6 +1,18 @@
-# Patch Arch
+<div align="center">
+<pre>
+█████▄  ▄▄▄ ▄▄▄▄▄▄ ▄▄▄▄ ▄▄ ▄▄   ▄████▄ ▄▄▄▄   ▄▄▄▄ ▄▄ ▄▄                                 
+██▄▄█▀ ██▀██  ██  ██▀▀▀ ██▄██   ██▄▄██ ██▄█▄ ██▀▀▀ ██▄██    █▀█   █▀     █ █ ▀█▀ █ █   █▀
+██     ██▀██  ██  ▀████ ██ ██   ██  ██ ██ ██ ▀████ ██ ██    █▄█ ▄ ▄█ ▄   █▄█  █  █ █▄▄ ▄█
+</pre>
+</div>
+
+
+
+
 
 Modular Bash script to install multiple packages from different sources.
+
+<div align="center">
 
 | PM | Packages |
 |---|---|
@@ -8,7 +20,8 @@ Modular Bash script to install multiple packages from different sources.
 | Yay | `zen-browser-bin` `linecast` `calinator-bin` `gophertube` `durdraw` |
 | PIP | `asciimol` `upiano` |
 | Build from source | `ash` |⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+</div>
+
 ```
 █▀█ ▄▀█ ▀█▀ █▀▀ █ █   █▀█ █▀                                ⠀⠀⠀⠀⠀⠀⠀⢀⣠⣤⣄⡀⠀⢠⣴⣶⣶⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 █▀▀ █▀█  █  █▄▄ █▀█ ▄ █▄█ ▄█ ▄ ▄ ▄                      ⠀  ⠀⠀⠀⠀⠀⢠⣾⣿⣿⣿⣿⣿⣶⡹⣿⣿⡿⢛⣡⣤⣤⣄⡀⠀⠀⠀⠀⠀
