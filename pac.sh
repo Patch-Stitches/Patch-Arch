@@ -187,7 +187,7 @@ printf "  ┃ █▀█ ▄▀█ █▀▀ █▀▄▀█ ▄▀█ █▄ █
 printf "  ┃ █▀▀ █▀█ █▄▄ █ ▀ █ █▀█ █ ▀█ ┃\n"
 printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
 
-mkdir /tmp/patchlog/pacman_install.log
+touch /tmp/patchlog/pacman_install.log
 PACMAN_LOG="/tmp/patchlog/pacman_install.log"
 
 draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "󰚰 [Pacman]: Updating pkgs..." 0
@@ -223,7 +223,7 @@ printf "  ┃ █▄█ ▄▀█ █▄█ ┃\n"
 printf "  ┃  █  █▀█  █  ┃\n"
 printf "  ┗━━━━━━━━━━━━━┛\n"
 
-mkdir /tmp/patchlog/yay_install.log
+touch /tmp/patchlog/yay_install.log
 YAY_INSTALL_LOG="/tmp/patchlog/yay_install.log"
 
 if ! command -v yay &> /dev/null; then
@@ -267,7 +267,7 @@ printf "  ┃ █▄█ ▄▀█ █▄█   █▀█ █▄▀ █▀▀ ┃\
 printf "  ┃  █  █▀█  █    █▀▀ █ █ █▄█ ┃\n"
 printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
 
-mkdir /tmp/patchlog/aur_install.log
+touch /tmp/patchlog/aur_install.log
 AUR_LOG="/tmp/patchlog/aur_install.log"
 : > "$AUR_LOG"
 
@@ -302,7 +302,7 @@ printf "  ┗━━━━━━━━━━━━━━━━━━━━━━�
 TOTAL_PIP=${#PIP_PACKAGES[@]}
 
 if [ "$TOTAL_PIP" -gt 0 ]; then
-  mkdir /tmp/patchlog/pip_install.log
+  touch /tmp/patchlog/pip_install.log
   PIP_LOG="/tmp/patchlog/pip_install.log"
   : > "$PIP_LOG"
 
@@ -347,7 +347,7 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
 
     TEMP_DIR=$(mktemp -d)
     REPO_URL="https://github.com/$repo.git"
-    mkdir "/tmp/patchlog/build_${repo_name}.log"
+    touch "/tmp/patchlog/build_${repo_name}.log"
     BUILD_LOG="/tmp/patchlog/build_${repo_name}.log"
 
     if ! git clone --quiet "$REPO_URL" "$TEMP_DIR/$repo_name" > "$BUILD_LOG" 2>&1; then
