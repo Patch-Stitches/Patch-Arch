@@ -139,7 +139,7 @@ show_ascii() {
 }
 
 # ========================================================================
-# 1. Confirmation Prompt (Enter to confirm, Q or Ctrl+C to quit)
+# 0. Confirmation Prompt (Enter to confirm, Q or Ctrl+C to quit)
 # ========================================================================
 
 # Print cancellation box
@@ -173,7 +173,6 @@ while true; do
   fi
 done
 
-
 # =============================
 # [ 1. Install Pacman Packages]
 # =============================
@@ -186,8 +185,14 @@ printf "  ┃ █▀█ ▄▀█ █▀▀ █▀▄▀█ ▄▀█ █▄ █
 printf "  ┃ █▀▀ █▀█ █▄▄ █ ▀ █ █▀█ █ ▀█ ┃\n"
 printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
 
+PACMAN_LOG="/tmp/patchlog/pacman_install.log"
+
 draw_progress_bar 0 "${#PACMAN_PACKAGES[@]}" "󰚰 [Pacman]: Updating pkgs..." 0
-sudo pacman -Syu --noconfirm > /dev/null 2>&1
+if ! sudo pacman -Syu --noconfirm > "$PACMAN_LOG" 2>&1; then
+  echo -e "\n\n [Pacman]\n[Error]: Failed to update system packages. Check $PACMAN_LOG for details:"
+  tail -n 15 "$PACMAN_LOG"
+  exit 1
+fi
 
 TOTAL_PACMAN=${#PACMAN_PACKAGES[@]}
 CURRENT=0
@@ -196,8 +201,9 @@ for pkg in "${PACMAN_PACKAGES[@]}"; do
   CURRENT=$((CURRENT + 1))
   draw_progress_bar "$CURRENT" "$TOTAL_PACMAN" "󰏔 [Pacman]: Installing $pkg..." 1
   
-  if ! sudo pacman -S --needed --noconfirm "$pkg" > /dev/null 2>&1; then
-    echo -e "\n [Pacman]\n[Error]: Failed to install $pkg"
+  if ! sudo pacman -S --needed --noconfirm "$pkg" >> "$PACMAN_LOG" 2>&1; then
+    echo -e "\n\n [Pacman]\n[Error]: Failed to install $pkg. Check $PACMAN_LOG for details:"
+    tail -n 15 "$PACMAN_LOG"
     exit 1
   fi
 done
@@ -215,16 +221,28 @@ printf "  ┃  █  █▀█  █  ┃\n"
 printf "  ┗━━━━━━━━━━━━━┛\n"
 
 if ! command -v yay &> /dev/null; then
+  YAY_INSTALL_LOG="/tmp/patchlog/yay_install.log"
   draw_progress_bar 0 3 "󱝏 [yay]: Preparing to install..." 0
   
   TEMP_DIR=$(mktemp -d)
   
   draw_progress_bar 1 3 "󱝩 [yay]: Cloning..." 1
-  git clone --quiet https://aur.archlinux.org/yay.git "$TEMP_DIR/yay"
+  if ! git clone --quiet https://aur.archlinux.org/yay.git "$TEMP_DIR/yay" > "$YAY_INSTALL_LOG" 2>&1; then
+    rm -rf "$TEMP_DIR"
+    echo -e "\n\n [yay]\n[Error]: Failed to clone yay repository. Check $YAY_INSTALL_LOG for details:"
+    tail -n 15 "$YAY_INSTALL_LOG"
+    exit 1
+  fi
   
   draw_progress_bar 2 3 "󱝣 [yay]: installing..." 1
   cd "$TEMP_DIR/yay"
-  makepkg -si --noconfirm > /dev/null 2>&1
+  if ! makepkg -si --noconfirm >> "$YAY_INSTALL_LOG" 2>&1; then
+    cd - > /dev/null
+    rm -rf "$TEMP_DIR"
+    echo -e "\n\n [yay]\n[Error]: Failed to build/install yay. Check $YAY_INSTALL_LOG for details:"
+    tail -n 15 "$YAY_INSTALL_LOG"
+    exit 1
+  fi
   cd - > /dev/null
   
   rm -rf "$TEMP_DIR"
@@ -244,6 +262,9 @@ printf "  ┃ █▄█ ▄▀█ █▄█   █▀█ █▄▀ █▀▀ ┃\
 printf "  ┃  █  █▀█  █    █▀▀ █ █ █▄█ ┃\n"
 printf "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n"
 
+AUR_LOG="/tmp/patchlog/aur_install.log"
+: > "$AUR_LOG"
+
 TOTAL_AUR=${#AUR_PACKAGES[@]}
 CURRENT=0
 
@@ -253,8 +274,9 @@ for pkg in "${AUR_PACKAGES[@]}"; do
   CURRENT=$((CURRENT + 1))
   draw_progress_bar "$CURRENT" "$TOTAL_AUR" "󱝣 [yay pkgs]: Installing $pkg..." 1
   
-  if ! yay -S --needed --noconfirm --answerclean None --answerdiff None "$pkg" > /dev/null 2>&1; then
-    echo -e "\n[yay]\n[Error]: Failed to install AUR package: $pkg"
+  if ! yay -S --needed --noconfirm --answerclean None --answerdiff None "$pkg" >> "$AUR_LOG" 2>&1; then
+    echo -e "\n\n [yay]\n[Error]: Failed to install AUR package: $pkg. Check $AUR_LOG for details:"
+    tail -n 15 "$AUR_LOG"
     exit 1
   fi
 done
@@ -274,6 +296,9 @@ printf "  ┗━━━━━━━━━━━━━━━━━━━━━━�
 TOTAL_PIP=${#PIP_PACKAGES[@]}
 
 if [ "$TOTAL_PIP" -gt 0 ]; then
+  PIP_LOG="/tmp/patchlog/pip_install.log"
+  : > "$PIP_LOG"
+
   CURRENT=0
   draw_progress_bar 0 "$TOTAL_PIP" " [pip]: Starting installation..." 0
 
@@ -281,8 +306,9 @@ if [ "$TOTAL_PIP" -gt 0 ]; then
     CURRENT=$((CURRENT + 1))
     draw_progress_bar "$CURRENT" "$TOTAL_PIP" " [pip]: Installing $pkg..." 1
 
-    if ! pip install --user --break-system-packages "$pkg" > /dev/null 2>&1; then
-      echo -e "\nError: Failed to install pip package: $pkg"
+    if ! pip install --user --break-system-packages "$pkg" >> "$PIP_LOG" 2>&1; then
+      echo -e "\n\n [pip]\n[Error]: Failed to install pip package: $pkg. Check $PIP_LOG for details:"
+      tail -n 15 "$PIP_LOG"
       exit 1
     fi
   done
@@ -314,7 +340,7 @@ if [ "$TOTAL_GITHUB" -gt 0 ]; then
 
     TEMP_DIR=$(mktemp -d)
     REPO_URL="https://github.com/$repo.git"
-    BUILD_LOG="/tmp/build_${repo_name}.log"
+    BUILD_LOG="/tmp/patchlog/build_${repo_name}.log"
 
     if ! git clone --quiet "$REPO_URL" "$TEMP_DIR/$repo_name" > "$BUILD_LOG" 2>&1; then
       rm -rf "$TEMP_DIR"
