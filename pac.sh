@@ -178,6 +178,8 @@ done
 # =============================
 # [ 1. Install Pacman Packages]
 # =============================
+
+mkdir /tmp/patchlog
 set_hex "#f5b642"
 
 show_ascii "pacman.txt"
